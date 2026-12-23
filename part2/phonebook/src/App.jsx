@@ -2,8 +2,7 @@ import { useState } from 'react'
 
 const App = () => {
   const [persons, setPersons] = useState([
-    { 
-      id: 1, 
+    {  
       name: 'Arto Hellas'
     }
   ])
@@ -11,10 +10,17 @@ const App = () => {
 
   const addName = (event) => {
     event.preventDefault()
+   
+    const isDupe = persons.some((person) => person.name === newName) 
+    if (isDupe) {
+      alert(`${newName} is already added to the phonebook.`)
+      return;
+    }
+
     const nameObject = {
-      id: persons.length + 1,
       name: newName
     }
+
     setPersons(persons.concat(nameObject))
     setNewName('')
     console.log('added person:', event.target)
@@ -38,7 +44,7 @@ const App = () => {
 
       <h2>Numbers</h2>
       {persons.map(person => 
-        <div key={person.id}>
+        <div key={person.name}>
           <span>{person.name}</span>
         </div>
       )}
