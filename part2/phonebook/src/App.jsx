@@ -3,12 +3,15 @@ import personService from './services/persons'
 import Person from './Components/Person.jsx'
 import Form from './Components/Form.jsx'
 import Filter from './Components/Filter.jsx'
+import Notification from './Components/Notification.jsx'
 
 const App = () => {
   const [persons, setPersons] = useState([])
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
+  const [notificationMessage, setNotificationMessage] = useState(null)
+  const [isError, setIsError] = useState(false)
 
   useEffect(() => {
     personService.getAll().then(inititalPersons => {
@@ -28,9 +31,13 @@ const App = () => {
       if (replaceNumber) {
         const person = persons.find(n => n.name === newName)
         const changedPersons = { ...person, number : newNumber }
-        console.log("Overwriting Number")
         personService.update(person.id,changedPersons).then(returnedPerson => {
-          setPersons(persons.concat(returnedPerson))
+          setNotificationMessage(`Updated phone number for ${returnedPerson.name} to ${returnedPerson.number}.`)
+          setIsError(false)
+          setTimeout(() => {
+            setNotificationMessage(null)
+          }, 5000)
+          setPersons(persons.map(p => p.id === person.id ? returnedPerson : p))
         })
       }
 
@@ -48,7 +55,12 @@ const App = () => {
       setPersons(persons.concat(returnedPerson))
       setNewName('')
       setNewNumber('')
-      console.log('added person:', event.target)
+      
+      setNotificationMessage(`${returnedPerson.name} was successfully added.`)
+      setIsError(false)
+      setTimeout(() => {
+        setNotificationMessage(null)
+      }, 5000)
     })
   }
 
@@ -58,6 +70,18 @@ const App = () => {
     if (confirmDelete) {
       personService.remove(personToDelete.id).then(returnedPerson => {
         setPersons(persons.filter(person => person.id !== personToDelete.id))
+        setNotificationMessage(`${returnedPerson.name} deleted.`)
+        setIsError(false)
+        setTimeout(() => {
+          setNotificationMessage(null)
+        }, 5000)
+      })
+      .catch(error => {
+        setNotificationMessage(`the person was already deleted from the server`)
+        setIsError(true)
+        setTimeout(() => {
+          setNotificationMessage(null)
+        }, 5000)
       })
     }
   }
@@ -77,6 +101,7 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={notificationMessage} isError={isError} />
       <Filter filter={filter} handleFilterChange={handleFilterChange}/>
       <br />
       <Form newName={newName} newNumber={newNumber} handleNameChange={handleNameChange} handleNumberChange={handleNumberChange} addPerson={addPerson}/>
