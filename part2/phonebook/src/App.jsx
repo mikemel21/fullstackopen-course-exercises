@@ -1,13 +1,20 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import personService from './services/persons'
 import Person from './Components/Person.jsx'
 import Form from './Components/Form.jsx'
 import Filter from './Components/Filter.jsx'
 
-const App = (props) => {
-  const [persons, setPersons] = useState(props.persons)
+const App = () => {
+  const [persons, setPersons] = useState([])
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
+
+  useEffect(() => {
+    personService.getAll().then(inititalPersons => {
+      setPersons(inititalPersons)
+    })
+  }, [])
 
   const searchFilter = filter.length === 0 ? persons : persons.filter(person => person.name === filter)
 
@@ -22,15 +29,17 @@ const App = (props) => {
       return;
     }
 
-    const nameObject = {
+    const personObject = {
       name: newName,
       number: newNumber
     }
 
-    setPersons(persons.concat(nameObject))
-    setNewName('')
-    setNewNumber('')
-    console.log('added person:', event.target)
+    personService.create(personObject).then(returnedPerson => {
+      setPersons(persons.concat(returnedPerson))
+      setNewName('')
+      setNewNumber('')
+      console.log('added person:', event.target)
+    })
   }
 
   const handleNameChange = (event) => {
