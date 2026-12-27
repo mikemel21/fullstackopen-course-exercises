@@ -42,6 +42,16 @@ const App = () => {
     })
   }
 
+  const deletePerson = (personToDelete) => {
+    const confirmDelete = window.confirm(`Delete ${personToDelete.name}?`)
+    
+    if (confirmDelete) {
+      personService.remove(personToDelete.id).then(returnedPerson => {
+        setPersons(persons.filter(person => person.id !== personToDelete.id))
+      })
+    }
+  }
+
   const handleNameChange = (event) => {
     setNewName(event.target.value)
   }
@@ -62,7 +72,7 @@ const App = () => {
       <h2>Numbers</h2>
       {searchFilter.map(person => 
         <div key={person.name}>
-          <Person person={person} />
+          <Person person={person} deletePerson={() => deletePerson(person)} />
         </div>
       )}
     </div>
