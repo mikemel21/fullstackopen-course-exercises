@@ -23,7 +23,17 @@ const App = () => {
    
     const isDupe = persons.some((person) => person.name === newName) 
     if (isDupe) {
-      alert(`${newName} is already added to the phonebook.`)
+      // Give option to overwrite number if existing
+      const replaceNumber = window.confirm(`${newName} is already in the phonebook. Would you like to replace the old number with the new one?`)
+      if (replaceNumber) {
+        const person = persons.find(n => n.name === newName)
+        const changedPersons = { ...person, number : newNumber }
+        console.log("Overwriting Number")
+        personService.update(person.id,changedPersons).then(returnedPerson => {
+          setPersons(persons.concat(returnedPerson))
+        })
+      }
+
       setNewName('')
       setNewNumber('')
       return;
@@ -68,6 +78,7 @@ const App = () => {
     <div>
       <h2>Phonebook</h2>
       <Filter filter={filter} handleFilterChange={handleFilterChange}/>
+      <br />
       <Form newName={newName} newNumber={newNumber} handleNameChange={handleNameChange} handleNumberChange={handleNumberChange} addPerson={addPerson}/>
       <h2>Numbers</h2>
       {searchFilter.map(person => 
